@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RAGE T3™ — Built Slower, With More Feelings</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="game-container">
+        <header class="game-header">
+            <h1 class="chaos-text title">RAGE T3™</h1>
+            <p class="subtitle chaos-text">Built Slower, With More Feelings</p>
+        </header>
+
+        <div class="top-bar">
+            <div class="control-group">
+                <label class="chaos-text">Game Mode:</label>
+                <select id="mode-select" class="chaos-button">
+                    <option value="cpu">vs Computer</option>
+                    <option value="two-player">2 Players</option>
+                </select>
+            </div>
+
+            <div class="control-group difficulty-group">
+                <label class="chaos-text">Difficulty:</label>
+                <div class="difficulty-buttons">
+                    <button class="difficulty-btn chaos-button" data-difficulty="easy" id="diff-easy">Easy</button>
+                    <button class="difficulty-btn chaos-button selected" data-difficulty="normal" id="diff-normal">Normal</button>
+                    <button class="difficulty-btn chaos-button" data-difficulty="hard" id="diff-hard">Hard</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="status-panel">
+            <div class="status-row">
+                <span class="status-label chaos-text">Current Turn:</span>
+                <span id="current-player" class="status-value chaos-text chaos-highlight">X</span>
+            </div>
+            <div class="status-row">
+                <span class="status-label chaos-text">Prediction:</span>
+                <span id="prediction" class="status-value prediction chaos-text">Calculating your failure...</span>
+            </div>
+            <div class="status-row rage-row">
+                <span class="status-label chaos-text">Rage Level:</span>
+                <div class="rage-meter">
+                    <div id="rage-fill" class="rage-fill"></div>
+                </div>
+                <span id="rage-value" class="rage-value chaos-text">0%</span>
+            </div>
+        </div>
+
+        <div class="board-container" id="board-container">
+            <div class="board" id="board">
+                <div class="board-cell" data-index="0"></div>
+                <div class="board-cell" data-index="1"></div>
+                <div class="board-cell" data-index="2"></div>
+                <div class="board-cell" data-index="3"></div>
+                <div class="board-cell" data-index="4"></div>
+                <div class="board-cell" data-index="5"></div>
+                <div class="board-cell" data-index="6"></div>
+                <div class="board-cell" data-index="7"></div>
+                <div class="board-cell" data-index="8"></div>
+            </div>
+            <div class="thinking-overlay" id="thinking-overlay">
+                <div class="thinking-content chaos-text">
+                    <div class="thinking-spinner"></div>
+                    <span id="thinking-text">Thinking...</span>
+                </div>
+            </div>
+            <div class="fake-line" id="fake-line"></div>
+        </div>
+
+        <div class="scoreboard">
+            <div class="score-item">
+                <span class="score-label chaos-text">Human:</span>
+                <span id="human-wins" class="score-value chaos-highlight">0</span>
+            </div>
+            <div class="score-item">
+                <span class="score-label chaos-text">Computer:</span>
+                <span id="cpu-wins" class="score-value chaos-highlight">0</span>
+            </div>
+            <div class="score-item">
+                <span class="score-label chaos-text">Draws:</span>
+                <span id="draws" class="score-value">0</span>
+            </div>
+        </div>
+
+        <div class="action-buttons">
+            <button id="new-game-btn" class="chaos-button new-game-btn">New Game</button>
+        </div>
+
+        <div id="banter-display" class="banter-display chaos-text">
+            Welcome to RAGE T3™. You will lose. Eventually.
+        </div>
+
+        <div class="audio-controls">
+            <a href="#" id="audio-settings" class="audio-link chaos-text" title="Ear Safety Settings">🔊</a>
+            <div id="audio-panel" class="audio-panel hidden">
+                <label class="chaos-text">
+                    Volume:
+                    <input type="range" id="volume-slider" min="0" max="100" value="75">
+                </label>
+                <label class="chaos-text">
+                    <input type="checkbox" id="mute-music"> Mute Music
+                </label>
+            </div>
+        </div>
+
+        <footer class="game-footer chaos-text">
+            This was a simple game once. We fixed that.
+        </footer>
+    </div>
+
+    <div id="confirm-modal" class="modal hidden">
+        <div class="modal-content chaos-text">
+            <p id="modal-message">Are you sure you want to abandon this doomed timeline?</p>
+            <div class="modal-buttons">
+                <button id="modal-yes" class="chaos-button">Absolutely Not</button>
+                <button id="modal-no" class="chaos-button">Yes, Please</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="game-over-overlay" class="game-over-overlay hidden">
+        <div class="game-over-content chaos-text">
+            <h2 id="game-over-title">Game Over</h2>
+            <p id="game-over-message"></p>
+            <button id="play-again-btn" class="chaos-button">Torture Me Again</button>
+        </div>
+    </div>
+
+    <script src="game.js"></script>
+    <script src="ui-chaos.js"></script>
+    <script src="audio.js"></script>
+    <script src="banter.js"></script>
+</body>
+</html>
