@@ -188,6 +188,21 @@
     }
 
     function setVolume(newVolume) {
+        const newValue = newVolume * 100;
+        const currentValue = volume * 100;
+        
+        if (window.RageCaptcha && window.RageCaptcha.needsCaptcha(newValue, currentValue)) {
+            window.RageCaptcha.showCaptcha(() => {
+                volume = Math.max(0, Math.min(1, newVolume));
+                if (musicGain) {
+                    musicGain.gain.value = volume * 0.3;
+                }
+                const slider = document.getElementById('volume-slider');
+                if (slider) slider.value = volume * 100;
+            }, 'reduce volume below 20%');
+            return;
+        }
+        
         volume = Math.max(0, Math.min(1, newVolume));
         if (musicGain) {
             musicGain.gain.value = volume * 0.3;
@@ -195,6 +210,16 @@
     }
 
     function toggleMusic(muted) {
+        if (muted && window.RageCaptcha) {
+            window.RageCaptcha.showCaptcha(() => {
+                musicMuted = true;
+                stopBackgroundMusic();
+                const checkbox = document.getElementById('mute-music');
+                if (checkbox) checkbox.checked = true;
+            }, 'mute music');
+            return;
+        }
+        
         musicMuted = muted;
         if (muted) {
             stopBackgroundMusic();

@@ -44,6 +44,7 @@
     let rageLevelRef = 0;
 
     function spawnFakeAd(type) {
+        if (window.RageAdblocker && window.RageAdblocker.isBlocked()) return;
         if (activeAds.length >= 5) return;
         const adType = type || AD_TYPES[Math.floor(Math.random() * AD_TYPES.length)];
         switch(adType) {
@@ -88,6 +89,12 @@
 
     function spawnOverlayAd() {
         const ad = FAKE_ADS[Math.floor(Math.random() * FAKE_ADS.length)];
+        
+        let dimOverlay = null;
+        if (window.RageOverlays && Math.random() < 0.4) {
+            dimOverlay = window.RageOverlays.showAdDimOverlay();
+        }
+        
         const overlay = document.createElement('div');
         overlay.className = 'fake-ad-overlay';
         overlay.style.cssText = 'position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.5);z-index:6000;display:flex;align-items:center;justify-content:center;pointer-events:none;';
@@ -101,6 +108,13 @@
             overlay.remove();
             activeAds = activeAds.filter(a => a !== overlay);
             if (window.RageUI) window.RageUI.adjustRage(5);
+            
+            if (dimOverlay && Math.random() < 0.3) {
+                // Dim overlay stays - will disappear eventually
+            } else if (dimOverlay && window.RageOverlays) {
+                window.RageOverlays.removeOverlay(dimOverlay);
+            }
+            
             setTimeout(() => spawnFakeAd('popup'), 300);
         });
         document.body.appendChild(overlay);
@@ -182,18 +196,23 @@
         const closeBtn = document.createElement('button');
         closeBtn.className = 'fake-ad-real-close';
         closeBtn.innerHTML = 'X';
-        const adRect = targetAd.getBoundingClientRect();
-        const positions = [
-            { x: adRect.left - 30, y: adRect.top - 12 },
-            { x: adRect.right + 5, y: adRect.top - 12 },
-            { x: adRect.left - 30, y: adRect.bottom - 12 },
-            { x: adRect.right + 5, y: adRect.bottom - 12 },
-            { x: adRect.left + 8, y: adRect.top - 30 },
-            { x: adRect.right - 35, y: adRect.bottom + 5 }
-        ];
-        const pos = positions[Math.floor(Math.random() * positions.length)];
-        closeBtn.style.left = Math.max(5, Math.min(window.innerWidth - 35, pos.x)) + 'px';
-        closeBtn.style.top = Math.max(5, Math.min(window.innerHeight - 35, pos.y)) + 'px';
+        closeBtn.dataset.targetAd = targetAd.className || 'ad';
+        
+        setTimeout(() => {
+            const adRect = targetAd.getBoundingClientRect();
+            const positions = [
+                { x: adRect.left - 30, y: adRect.top - 12 },
+                { x: adRect.right + 5, y: adRect.top - 12 },
+                { x: adRect.left - 30, y: adRect.bottom - 12 },
+                { x: adRect.right + 5, y: adRect.bottom - 12 },
+                { x: adRect.left + 8, y: adRect.top - 30 },
+                { x: adRect.right - 35, y: adRect.bottom + 5 }
+            ];
+            const pos = positions[Math.floor(Math.random() * positions.length)];
+            closeBtn.style.left = Math.max(5, Math.min(window.innerWidth - 35, pos.x)) + 'px';
+            closeBtn.style.top = Math.max(5, Math.min(window.innerHeight - 35, pos.y)) + 'px';
+        }, 10);
+        
         closeBtn.addEventListener('click', () => {
             targetAd.remove();
             activeAds = activeAds.filter(a => a !== targetAd);

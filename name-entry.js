@@ -42,7 +42,7 @@
         o.className = 'ne-overlay';
         o.innerHTML = '<div class="ne-box">' +
             '<h2>WELCOME TO RAGE T3</h2>' +
-            '<p class="sub">Name must be 5+ letters. Each slot = random input method.</p>' +
+            '<p class="sub">Name must be 4+ letters. Each click changes input method!</p>' +
             '<div class="name-disp" id="nd">_ _ _ _ _ _</div>' +
             '<div class="slots" id="slots"></div>' +
             '<div class="method-info" id="method-info">Click a slot to begin</div>' +
@@ -74,7 +74,11 @@
         selectedKBLetter = '_';
         isFirstKeyboard = true;
         const methods = ['keyboard', 'slider', 'increment'];
-        currentMethod = methods[Math.floor(Math.random() * methods.length)];
+        let newMethod;
+        do {
+            newMethod = methods[Math.floor(Math.random() * methods.length)];
+        } while (newMethod === currentMethod && methods.length > 1);
+        currentMethod = newMethod;
         renderSlots();
         renderInputZone();
         document.getElementById('method-info').textContent = 'Method: ' + currentMethod.toUpperCase();
@@ -176,7 +180,7 @@
 
     function renderBtns() {
         const filled = playerName.filter(l => l && l !== '_').length;
-        const canStart = filled >= 5;
+        const canStart = filled >= 4;
         const ba = document.getElementById('btns-area');
         const shuffle = Math.random() < 0.5;
         

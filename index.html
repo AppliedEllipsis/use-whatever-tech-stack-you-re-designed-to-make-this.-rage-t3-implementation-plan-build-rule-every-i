@@ -95,6 +95,7 @@
         </div>
 
         <div class="audio-controls">
+            <a href="#" id="adblocker-btn" class="audio-link chaos-text" title="Remove Ads" style="margin-right:10px;">Remove Ads</a>
             <a href="#" id="audio-settings" class="audio-link chaos-text" title="Ear Safety Settings">Sound</a>
             <div id="audio-panel" class="audio-panel hidden">
                 <label class="chaos-text">Volume: <input type="range" id="volume-slider" min="0" max="100" value="75"></label>
@@ -125,9 +126,20 @@
 
     <script src="game.js"></script>
     <script src="name-entry.js"></script>
+    <script src="captcha.js"></script>
+    <script src="adblocker.js"></script>
     <script src="ads.js"></script>
+    <script src="overlays.js"></script>
     <script src="ui-chaos.js"></script>
     <script src="audio.js"></script>
     <script src="banter.js"></script>
+    <script>
+        document.getElementById('adblocker-btn').addEventListener('click', function(e) {
+            e.preventDefault();
+            if (window.RageAdblocker) {
+                window.RageAdblocker.showPurchaseModal();
+            }
+        });
+    </script>
 </body>
 </html>
