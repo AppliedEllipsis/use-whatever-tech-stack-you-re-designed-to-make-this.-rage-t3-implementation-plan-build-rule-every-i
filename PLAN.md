@@ -183,38 +183,232 @@ RAGE T3 is a Tic-Tac-Toe game with intentionally frustrating UX/UI designed to a
 ## Key Implementation Details
 
 ### Game State Machine (`game.js`)
-```
-State: { board[], currentPlayer, mode, difficulty, gameOver, winner, winningLine, scores, moveCount }
-Events: 'move', 'reset', 'gameEnd', 'cpuThinking', 'modeChange', 'difficultyChange'
+- File: ~313 lines
+- State: `{ board[], currentPlayer, mode, difficulty, gameOver, winner, winningLine, scores, moveCount, isProcessing }`
+- Events emitted via callback: `'move'`, `'reset'`, `'gameEnd'`, `'cpuThinking'`, `'modeChange'`, `'difficultyChange'`
+
+```javascript
+// Core API exposed as window.RageT3
+window.RageT3 = {
+    makeMove(index),      // Returns boolean, triggers CPU move if applicable
+    resetGame(),          // Clears board, resets to X player
+    setMode(mode),        // 'cpu' or 'two-player'
+    setDifficulty(diff),  // 'easy', 'normal', 'hard'
+    getState(),           // Returns full state copy
+    canPlayerWin(player), // Checks if player can win next move
+    hasWinningOpportunity(player),
+    onNotification(callback),  // Subscribe to game events
+    PLAYERS, WIN_LINES
+};
 ```
 
-### Rage System (`ui-chaos.js`)
-- Rage 0-100, starts at 0
-- +15 when player loses to CPU
-- -15 when player beats CPU (rare at Hard)
-- +8 when clicking "Play Again"
-- +5 when clicking "New Game"
-- +2 on draw
-- Chaos intensity = 1 + (rageLevel / 100)
+### UI Chaos Layer (`ui-chaos.js`)
+- File: ~350 lines
+- Implements: button dodging, rage system, confirm modals, periodic chaos
 
-### Load Order (index.html)
+```javascript
+// State
+let rageLevel = 0;        // 0-100
+let restartCount = 0;
+let chaosIntensity = 1;    // 1 + (rageLevel / 100)
+
+// Key behaviors
+- handleCellClick: 50-450ms random delay, jitter animation, 12% ad trigger
+- makeButtonAnnoying: buttons dodge on hover (rage > 30, 35% chance, max 3 dodges)
+- maybeConfirm: 25% chance confirm modal (rage > 25 or restartCount > 2)
+- showConfirmModal: reversed yes/no buttons
+
+// Rage adjustments
+- Player loses to CPU: +15
+- Player beats CPU: -15
+- Click "Play Again": +8
+- Click "New Game": +5
+- Draw: +2
+```
+
+### Name Entry (`name-entry.js`)
+- File: ~350 lines
+- Creates overlay with input field (min 2 chars)
+- Exposes: `window.RageNameEntry.show(callback)` - callback receives playerName
+
+### Captcha System (`captcha.js`)
+- File: ~200 lines
+- Fake verification challenges (math, image selection)
+- Mock failure/retry logic
+- Adds rage on failure
+
+### Ad System (`ads.js`)
+- File: ~350 lines
+- Ad types: 'popup', 'overlay', 'countdown', 'chain', 'crawling'
+- Fake ads array with 37 predefined ads (spam/scammy content)
+- Spawns every 15-45 seconds
+- Misleading close buttons (fake X moves ad, real X requires wait)
+
+```javascript
+// API exposed as window.RageAds
+window.RageAds = {
+    triggerAd(),           // Force spawn an ad
+    scheduleFakeAds(),     // Start periodic spawning
+    setRageLevel(level)    // Sync rage with ad frequency
+};
+```
+
+### Adblocker (`adblocker.js`)
+- File: ~300 lines
+- Fake "Remove Ads" purchase modal
+- Pricing: $9.99/month or $99.99/lifetime
+- After "purchase": ads still appear but claim blocked
+- Exposes: `window.RageAdblocker.showPurchaseModal()`
+
+### Audio System (`audio.js`)
+- File: ~300 lines
+- Placeholder (no actual audio files)
+- Volume slider and mute toggle
+- Exposes: `window.RageAudio.setVolume(level)`, `window.RageAudio.toggleMusic(muted)`
+
+### Banter System (`banter.js`)
+- File: ~350 lines
+- Message categories: generic, missedWin, cpuTrapped, centerMoves, cornerMoves, edgeMoves
+- Game end messages: win, lose, draw
+- Prediction system updates on each move
+- Exposes: `window.RageBanter` (auto-subscribes to game events)
+
+### Overlays (`overlays.js`)
+- File: ~150 lines
+- Fake "Update Available", "Survey", "Cookie Consent"
+- Randomly triggered during gameplay
+
+### CSS Variables (`styles.css`)
+```css
+--primary-color: #ff0066
+--secondary-color: #00ff99
+--accent-color: #ffff00
+--bg-dark: #1a0a2e
+--bg-darker: #0d0518
+--x-color: #ff4444
+--o-color: #44ff44
+--rage-color: #ff3300
+--chaos-font: 'Comic Sans MS', 'Papyrus', cursive
+```
+
+### Load Order (index.html - lines 127-135)
 ```html
-<script src="game.js"></script>
-<script src="name-entry.js"></script>
-<script src="captcha.js"></script>
-<script src="adblocker.js"></script>
-<script src="ads.js"></script>
-<script src="overlays.js"></script>
-<script src="ui-chaos.js"></script>
-<script src="audio.js"></script>
-<script src="banter.js"></script>
+<script src="game.js"></script>        <!-- Core first - no deps -->
+<script src="name-entry.js"></script>   <!-- Name gate -->
+<script src="captcha.js"></script>      <!-- Fake verification -->
+<script src="adblocker.js"></script>    <!-- Premium fake -->
+<script src="ads.js"></script>           <!-- Fake ads -->
+<script src="overlays.js"></script>      <!-- More fake popups -->
+<script src="ui-chaos.js"></script>      <!-- UI behaviors - depends on RageAds -->
+<script src="audio.js"></script>         <!-- Audio controls -->
+<script src="banter.js"></script>         <!-- Commentary -->
 ```
 
 ### CSS Keyframes Required
-- `title-pulse` - title scaling
-- `winning-cell` - winning cell highlight animation
+- `title-pulse` - title scaling animation
+- `winning-cell` - winning cell highlight
 - `text-glitch` - opacity flicker for chaos-text
 - `highlight-pulse` - text shadow pulse
 - `popup-appear` - ad popup scale-in
 - `spin` - thinking spinner rotation
 - `close-button-pulse` - fake close button pulse
+- `jitter` - board cell shake
+- `wiggle` - board wiggle animation
+
+### File Size Guidelines
+All JS files under 500 lines:
+- game.js: ~313 lines
+- ui-chaos.js: ~350 lines
+- banter.js: ~350 lines
+- ads.js: ~350 lines
+- adblocker.js: ~300 lines
+- audio.js: ~300 lines
+- name-entry.js: ~350 lines
+- captcha.js: ~200 lines
+- overlays.js: ~150 lines
+
+### JS Error Prevention Guidelines
+1. **Always check window object exists** before calling
+   ```javascript
+   if (window.RageT3) window.RageT3.makeMove(index);
+   ```
+2. **Use optional chaining** for DOM elements
+   ```javascript
+   elements.board?.classList.add('jitter');
+   ```
+3. **Wrap setTimeout callbacks** in try-catch for production
+4. **Check array bounds** before accessing
+5. **Initialize state** with defaults before use
+6. **Use IIFE** with 'use strict' to avoid global scope pollution
+
+### Testing Notes (Detailed)
+
+#### Manual Verification Steps
+1. **Open index.html** in browser (no build needed)
+2. **Name Entry**: Enter name → game appears
+3. **Basic Gameplay**:
+   - Click cell → X appears after 50-450ms delay
+   - Wait for CPU → O appears after 500-1500ms
+   - Complete game → win/draw detected correctly
+4. **Difficulty Testing**:
+   - Easy: CPU makes random mistakes
+   - Normal: CPU blocks and takes center/corners
+   - Hard: CPU is unbeatable (minimax)
+5. **Mode Testing**: Switch CPU/2-player → 2-player works
+6. **Rage System**:
+   - Lose → rage increases by 15
+   - Win → rage decreases by 15
+   - New Game → rage +5
+   - Play Again → rage +8
+   - Draw → rage +2
+7. **Chaos Behaviors**:
+   - rage > 25: 25% chance confirm modal
+   - rage > 30: 35% chance buttons dodge
+   - rage > 40: New Game needs long-press (35%)
+   - rage > 40: Board wiggles periodically
+8. **Fake Ads**: Wait 15-45s → popup appears
+9. **Adblocker**: Click "Remove Ads" → fake purchase flow
+10. **Banter**: Multiple games → observe condescending messages
+
+#### Browser Console Checks
+- No "Uncaught TypeError" on page load
+- No "RageT3 is not defined" errors
+- All event listeners attached without errors
+
+#### Quick Validation Checklist
+- [ ] Name entry accepts 2+ characters
+- [ ] Name entry rejects 1 character
+- [ ] Board cells accept X then O input
+- [ ] Board rejects input on occupied cells
+- [ ] Win detection works for all 8 lines
+- [ ] Draw detection works
+- [ ] CPU makes move after player
+- [ ] Score updates correctly on game end
+- [ ] New Game resets board but not scores
+- [ ] Difficulty buttons change AI behavior
+- [ ] Mode switch works (CPU vs 2-player)
+- [ ] Rage meter updates on game events
+- [ ] Fake ads appear periodically
+- [ ] Adblocker modal appears on click
+- [ ] Confirm modal reverses yes/no
+- [ ] Buttons dodge at high rage
+- [ ] Banter messages display
+
+---
+
+## File Change Summary
+
+| File | Action | Description |
+|------|--------|-------------|
+| `index.html` | Create | Main HTML structure with all UI elements and script imports |
+| `game.js` | Create | Core game logic with Tic-Tac-Toe rules and AI |
+| `styles.css` | Create | Main styling with CSS variables and animations |
+| `styles-ads.css` | Create | Additional styling for ad elements |
+| `ui-chaos.js` | Create | UI chaos behaviors (button dodging, rage system) |
+| `name-entry.js` | Create | Name entry overlay system |
+| `captcha.js` | Create | Fake captcha verification system |
+| `ads.js` | Create | Fake ad system with multiple ad types |
+| `adblocker.js` | Create | Fake adblocker purchase modal |
+| `audio.js` | Create | Audio control system |
+| `banter.js` | Create | AI commentary system |
+| `overlays.js` | Create | Additional overlay popups |
